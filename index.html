@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#101433" />
+<meta name="description" content="هات كلمة — تحدي كلمات بين اتنين على موبايل واحد. حرف وموضوع و25 ثانية." />
+<title>هات كلمة — تحدي بين اتنين</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>" />
+<style>
+  :root{
+    --ink:#101433;
+    --ink-soft:#1a2050;
+    --cream:#FBF7EF;
+    --amber:#FFCE3A;
+    --teal:#16C79A;
+    --pink:#FF4D7E;
+    --violet:#8A6BFF;
+    --line:#0a0d24;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"SF Arabic","Geeza Pro","Noto Sans Arabic UI","Noto Sans Arabic","Cairo","Segoe UI",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(120% 70% at 100% 0%, rgba(138,107,255,.42), transparent 62%),
+      radial-gradient(110% 65% at 0% 100%, rgba(22,199,154,.24), transparent 60%),
+      var(--ink);
+    background-attachment:fixed;
+    color:var(--cream);
+    min-height:100dvh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px);
+    background-size:22px 22px;opacity:.5;
+  }
+  .wrap{
+    position:relative;z-index:1;
+    max-width:460px;margin:0 auto;
+    min-height:100dvh;
+    padding:16px 14px calc(14px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;
+  }
+  .screen{display:none;flex:1;flex-direction:column;gap:14px}
+  .screen.on{display:flex;animation:in .26s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .spacer{flex:1;min-height:8px}
+
+  /* ---------- shared bits ---------- */
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:800;color:#c9c6e6;
+    background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);
+    padding:6px 12px;border-radius:999px;align-self:flex-start;
+  }
+  .kicker b{color:var(--amber)}
+  .card{
+    background:var(--cream);color:var(--ink);
+    border:3px solid var(--line);border-radius:22px;
+    box-shadow:0 6px 0 rgba(0,0,0,.42);
+    padding:16px;
+  }
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:60px;padding:14px 18px;
+    border:3px solid var(--line);border-radius:20px;
+    background:var(--amber);color:var(--ink);
+    font:inherit;font-size:22px;font-weight:900;line-height:1.2;
+    box-shadow:0 6px 0 rgba(0,0,0,.5);
+    cursor:pointer;touch-action:manipulation;
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .btn:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+  .btn.ghost{
+    background:transparent;color:var(--cream);
+    border-color:rgba(255,255,255,.35);box-shadow:none;font-size:19px;min-height:54px;
+  }
+  .btn.ghost:active{transform:translateY(2px)}
+  .tiny{font-size:13px;color:#a9a6c8;text-align:center;margin:0;line-height:1.6}
+
+  /* ---------- start ---------- */
+  #scr-start{gap:12px}
+  .brand{padding-top:6px}
+  .logo{
+    margin:12px 0 6px;font-size:clamp(44px,15vw,64px);font-weight:900;line-height:1.02;
+    display:flex;flex-wrap:wrap;gap:.22em;align-items:baseline;
+  }
+  .logo .hl{color:var(--amber);position:relative}
+  .logo .hl::after{
+    content:"";position:absolute;inset-inline:-4px;bottom:-2px;height:10px;
+    background:var(--pink);border-radius:6px;z-index:-1;transform:rotate(-1.5deg);opacity:.9;
+  }
+  .sub{margin:0;font-size:16px;line-height:1.65;color:#cfcce8;max-width:22ch}
+  .names{padding:8px;display:flex;flex-direction:column;gap:6px}
+  .nrow{
+    display:flex;align-items:center;gap:10px;
+    background:#fff;border:2.5px solid var(--line);border-radius:15px;
+    padding:6px 12px;min-height:56px;
+  }
+  .dot{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--line);flex:0 0 auto}
+  .dot.d1{background:var(--teal)}
+  .dot.d2{background:var(--pink)}
+  .nlab{font-size:13px;font-weight:800;color:#6a6790;flex:0 0 auto}
+  .ninput{
+    flex:1;min-width:0;font:inherit;font-size:18px;font-weight:900;color:var(--ink);
+    border:2px solid #e2ddf0;background:#f4f1fb;border-radius:11px;outline:none;
+    text-align:start;padding:9px 12px;
+  }
+  .ninput:focus{border-color:var(--amber);background:#fff}
+  .example{padding:14px 14px 12px;display:flex;flex-direction:column;gap:9px}
+  .ex-head{font-size:12.5px;font-weight:900;color:#8a87a8}
+  .ex-body{display:flex;align-items:center;gap:10px}
+  .ex-letter{
+    width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;
+    background:var(--amber);color:var(--ink);border:2.5px solid var(--line);border-radius:12px;
+    font-size:24px;font-weight:900;line-height:1;padding-bottom:3px;
+  }
+  .ex-txt{font-size:15px;font-weight:900;color:var(--ink);line-height:1.35}
+  .ex-txt span{color:#6a6790;font-weight:800}
+  .ex-words{display:flex;flex-wrap:wrap;gap:6px}
+  .ex-words span{
+    font-size:13.5px;font-weight:800;color:var(--ink);background:#fff;
+    border:2px solid #e2ddf0;border-radius:9px;padding:4px 9px;
+  }
+  .rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .rules li{
+    position:relative;padding-inline-start:26px;font-size:14.5px;line-height:1.5;color:#d5d2ec;
+  }
+  .rules li::before{
+    content:"";position:absolute;inset-inline-start:6px;top:7px;
+    width:9px;height:9px;border-radius:3px;background:var(--amber);
+  }
+  .rules b{color:#fff}
+
+  /* ---------- pass ---------- */
+  #scr-pass{justify-content:center}
+  #scr-pass .btn{margin-top:4px}
+  .turn-name{margin:2px 0 0;font-size:clamp(30px,9.5vw,42px);font-weight:900;line-height:1.15}
+  .turn-name span{color:var(--amber)}
+  .setup{text-align:center;padding:20px 16px}
+  .letter-tile{
+    width:118px;height:118px;margin:2px auto 16px;
+    display:grid;place-items:center;
+    background:var(--amber);color:var(--ink);
+    border:4px solid var(--line);border-radius:30px;
+    font-size:76px;font-weight:900;line-height:1;
+    box-shadow:0 8px 0 rgba(0,0,0,.45);
+    transform:rotate(-3deg);
+    padding-bottom:8px;
+  }
+  .setup-lab{font-size:13px;font-weight:800;color:#7d7a9e;margin-bottom:8px}
+  .topic-pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;border:3px solid var(--line);border-radius:999px;
+    padding:9px 18px;font-size:21px;font-weight:900;color:var(--ink);
+    box-shadow:0 4px 0 rgba(0,0,0,.3);
+  }
+  .setup-note{margin:16px 0 0;font-size:14px;line-height:1.55;color:#6a6790;font-weight:700}
+  .pass-tip[hidden]{display:none}
+  .pass-tip{
+    display:flex;align-items:center;gap:10px;
+    background:rgba(255,77,126,.14);border:2px solid rgba(255,77,126,.5);
+    border-radius:16px;padding:12px 14px;font-size:14.5px;font-weight:700;line-height:1.5;color:#ffd7e2;
+  }
+
+  /* ---------- play ---------- */
+  #scr-play{gap:10px}
+  .play-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .pchip{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 16px;border-radius:999px;border:3px solid var(--line);
+    font-size:17px;font-weight:900;color:var(--ink);
+    background:var(--teal);box-shadow:0 4px 0 rgba(0,0,0,.4);
+    max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .pchip.p2{background:var(--pink)}
+  .rdots{display:flex;gap:6px}
+  .rdots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.22);display:block}
+  .rdots i.on{background:var(--amber);transform:scale(1.25)}
+  .play-meta{display:flex;align-items:center;gap:10px}
+  .mini-letter{
+    width:52px;height:52px;flex:0 0 auto;display:grid;place-items:center;
+    background:var(--amber);color:var(--ink);border:3px solid var(--line);border-radius:16px;
+    font-size:32px;font-weight:900;line-height:1;padding-bottom:4px;
+    box-shadow:0 4px 0 rgba(0,0,0,.4);
+  }
+  .mini-topic{
+    flex:1;min-width:0;font-size:17px;font-weight:900;color:#fff;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .timer-num{
+    flex:0 0 auto;font-size:38px;font-weight:900;line-height:1;color:#fff;
+    font-variant-numeric:tabular-nums;min-width:56px;text-align:center;
+  }
+  .timer-num.warn{color:#FF6B6B;animation:pulse .6s ease-in-out infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+  .bar{height:14px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;border:2px solid rgba(255,255,255,.14)}
+  .bar-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--teal),#7BF1C4);border-radius:999px}
+  .bar-fill.warn{background:linear-gradient(90deg,#FF3B6B,#FF8A5B)}
+  .listhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+  .listhead .lh{font-size:12.5px;font-weight:900;color:#9c99bd}
+  .listhead .lc{
+    font-size:12.5px;font-weight:900;color:var(--ink);background:var(--amber);
+    border:2px solid var(--line);border-radius:999px;padding:2px 10px;
+  }
+  .words{
+    flex:1;min-height:90px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;
+    overflow-y:auto;padding:2px 0 6px;
+  }
+  .words-empty{font-size:14px;color:#9c99bd;font-weight:700;padding:8px 2px}
+  .wchip{
+    display:inline-flex;align-items:center;gap:8px;max-width:100%;
+    background:#fff;color:var(--ink);border:2.5px solid var(--line);border-radius:14px;
+    padding:9px 12px;font-size:17px;font-weight:800;line-height:1.3;
+    box-shadow:0 3px 0 rgba(0,0,0,.35);
+    overflow-wrap:anywhere;
+  }
+  .wchip .x{
+    flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+    display:grid;place-items:center;font-size:13px;font-weight:900;
+    background:#efecf7;color:#5b5880;border:1.5px solid #d8d4e8;
+  }
+  .typebar{
+    display:flex;gap:8px;align-items:stretch;
+    position:sticky;bottom:0;padding-top:6px;
+    background:linear-gradient(180deg,rgba(16,20,51,0),rgba(16,20,51,.96) 34%);
+  }
+  .word-input{
+    flex:1;min-width:0;font:inherit;font-size:18px;font-weight:800;color:var(--ink);
+    padding:15px 16px;border-radius:16px;border:3px solid var(--line);background:#fff;outline:none;
+  }
+  .word-input::placeholder{color:#a29fbe;font-weight:700}
+  .word-input:focus{border-color:var(--amber);box-shadow:0 0 0 4px rgba(255,206,58,.22)}
+  .add-btn{
+    flex:0 0 auto;font:inherit;font-size:18px;font-weight:900;
+    padding:0 20px;border-radius:16px;border:3px solid var(--line);
+    background:var(--amber);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.5);
+    cursor:pointer;touch-action:manipulation;
+  }
+  .add-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+  .hint{min-height:20px;font-size:14px;font-weight:800;color:#ffb3c5;text-align:center}
+  .hint.ok{color:#8ef0cd}
+  .shake{animation:shake .3s ease}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  /* ---------- reveal ---------- */
+  #scr-reveal{gap:12px}
+  .rv-head h2{margin:6px 0 4px;font-size:clamp(26px,8vw,34px);font-weight:900;line-height:1.15}
+  .rv-sub{margin:0;font-size:14px;line-height:1.6;color:#c3c0dd}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}
+  .col{
+    background:rgba(255,255,255,.06);border:2.5px solid rgba(255,255,255,.16);
+    border-radius:18px;padding:9px;min-width:0;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .col.p1{border-color:rgba(22,199,154,.55)}
+  .col.p2{border-color:rgba(255,77,126,.55)}
+  .col-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .cname{
+    font-size:15px;font-weight:900;color:#fff;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .cscore{
+    flex:0 0 auto;min-width:30px;height:30px;padding:0 7px;border-radius:10px;
+    display:grid;place-items:center;font-size:16px;font-weight:900;color:var(--ink);
+    background:var(--teal);border:2px solid var(--line);
+  }
+  .col.p2 .cscore{background:var(--pink)}
+  .col-body{display:flex;flex-direction:column;gap:7px}
+  .rword{
+    position:relative;width:100%;text-align:start;
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    font:inherit;font-size:15.5px;font-weight:800;line-height:1.35;
+    background:#fff;color:var(--ink);border:2.5px solid var(--line);border-radius:12px;
+    padding:8px 10px;cursor:pointer;overflow-wrap:anywhere;touch-action:manipulation;
+    box-shadow:0 3px 0 rgba(0,0,0,.32);
+  }
+  .rword .wx{
+    flex:0 0 auto;font-size:12px;font-weight:900;color:#8a87a8;
+    width:18px;height:18px;border-radius:50%;background:#efeaf7;
+    display:grid;place-items:center;border:1.5px solid #d9d4ea;
+  }
+  .rword.shared{
+    background:rgba(255,255,255,.10);color:#a8a5c6;border-color:rgba(255,255,255,.22);
+    box-shadow:none;cursor:default;text-decoration:line-through;text-decoration-thickness:2px;
+  }
+  .rword.dead{
+    background:rgba(255,77,126,.12);color:#ff9bb4;border-color:rgba(255,77,126,.45);
+    box-shadow:none;text-decoration:line-through;text-decoration-thickness:2px;
+  }
+  .wtag{
+    flex:0 0 auto;font-size:10.5px;font-weight:900;padding:3px 6px;border-radius:6px;
+    background:rgba(255,255,255,.14);color:#cfcbe8;white-space:nowrap;
+  }
+  .rword.dead .wtag{background:rgba(255,77,126,.28);color:#ffd0dc}
+  .empty{font-size:13.5px;color:#9c99bd;font-weight:700;text-align:center;padding:10px 4px}
+  .rv-foot{
+    margin-top:auto;position:sticky;bottom:0;display:flex;flex-direction:column;gap:9px;
+    padding-top:10px;padding-bottom:2px;
+    background:linear-gradient(180deg,rgba(16,20,51,0),rgba(16,20,51,.97) 26%);
+  }
+  .scoreline{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    background:var(--cream);color:var(--ink);border:3px solid var(--line);border-radius:16px;
+    padding:10px 14px;font-size:16px;font-weight:900;text-align:center;line-height:1.35;
+    box-shadow:0 4px 0 rgba(0,0,0,.42);
+  }
+  .scoreline .num{font-size:22px}
+  .scoreline .vs{color:#8a87a8;font-size:13px}
+
+  /* ---------- final ---------- */
+  #scr-final{gap:12px;justify-content:flex-start}
+  .trophy{font-size:60px;line-height:1;text-align:center;margin-top:2px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+  .win-name{
+    margin:0;text-align:center;font-size:clamp(30px,10vw,42px);font-weight:900;line-height:1.15;
+    color:var(--amber);
+  }
+  .win-sub{margin:-4px 0 0;text-align:center;font-size:16px;font-weight:800;color:#cfcce8}
+  .totals{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+  .trow{display:flex;align-items:center;gap:10px}
+  .trow .tn{flex:1;min-width:0;font-size:16px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .trow .tv{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+  .trow .tdot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto}
+  .trow.win .tn{color:#0d7a5f}
+  .rounds{display:flex;flex-direction:column;gap:7px}
+  .rrow{
+    display:flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);
+    border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:700;color:#d5d2ec;
+  }
+  .rrow .rt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rrow .rs{font-weight:900;color:#fff;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .toast{
+    position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));
+    margin:0 auto;width:max-content;max-width:88vw;
+    background:var(--cream);color:var(--ink);font-weight:900;font-size:15px;
+    padding:12px 18px;border-radius:14px;border:3px solid var(--line);
+    box-shadow:0 6px 0 rgba(0,0,0,.45);
+    opacity:0;transform:translateY(14px);pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;z-index:20;
+  }
+  .toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 1. START ============ -->
+  <section class="screen on" id="scr-start">
+    <div class="brand">
+      <div class="kicker">لعبة اتنين · <b>موبايل واحد</b></div>
+      <h1 class="logo"><span>هات</span><span class="hl">كلمة</span></h1>
+      <p class="sub">حرف وموضوع… وعندك 25 ثانية تجيب فيهم كل اللي تعرفه.</p>
+    </div>
+
+    <div class="card names">
+      <label class="nrow" for="p1">
+        <span class="dot d1"></span>
+        <span class="nlab">الأول</span>
+        <input id="p1" class="ninput" value="لاعب 1" maxlength="14" autocomplete="off" spellcheck="false" aria-label="اسم اللاعب الأول" />
+      </label>
+      <label class="nrow" for="p2">
+        <span class="dot d2"></span>
+        <span class="nlab">التاني</span>
+        <input id="p2" class="ninput" value="لاعب 2" maxlength="14" autocomplete="off" spellcheck="false" aria-label="اسم اللاعب التاني" />
+      </label>
+    </div>
+
+    <ul class="rules">
+      <li><b>25 ثانية</b> لكل لاعب في كل جولة</li>
+      <li><b>نفس الحرف ونفس الموضوع</b> للاتنين، فالعدل مضمون</li>
+      <li>الكلمة المشتركة بتتشال لوحدها، والغلط بتلغيه بضغطة</li>
+    </ul>
+
+    <div class="card example">
+      <div class="ex-head">مثال سريع</div>
+      <div class="ex-body">
+        <span class="ex-letter">م</span>
+        <div class="ex-txt">حرف «م» <span>+ أكل</span></div>
+      </div>
+      <div class="ex-words"><span>محشي</span><span>ملوخية</span><span>مكرونة</span><span>مسقعة</span></div>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn" id="btn-start" type="button">يلا بينا</button>
+    <p class="tiny">3 جولات · من غير حساب ولا تحميل · بتشتغل أوفلاين</p>
+  </section>
+
+  <!-- ============ 2. PASS ============ -->
+  <section class="screen" id="scr-pass">
+    <div class="kicker" id="pass-round">جولة 1 من 3</div>
+    <h2 class="turn-name">دور <span id="pass-name">—</span></h2>
+    <div class="card setup">
+      <div class="letter-tile" id="pass-letter">م</div>
+      <div class="setup-lab">الموضوع</div>
+      <div class="topic-pill" id="pass-topic">🍽️ أكل</div>
+      <p class="setup-note">الـ25 ثانية هتبدأ أول ما تدوس على الزرار</p>
+    </div>
+    <div class="pass-tip" id="pass-tip" hidden>سلّم الموبايل ومتبصّش على قايمة اللي قبلك 😅</div>
+    <button class="btn" id="btn-go" type="button">أنا جاهز · يلا</button>
+  </section>
+
+  <!-- ============ 3. PLAY ============ -->
+  <section class="screen" id="scr-play">
+    <div class="play-top">
+      <div class="pchip" id="play-chip">لاعب 1</div>
+      <div class="rdots" id="play-dots"><i class="on"></i><i></i><i></i></div>
+    </div>
+    <div class="play-meta">
+      <div class="mini-letter" id="play-letter">م</div>
+      <div class="mini-topic" id="play-topic">أكل</div>
+      <div class="timer-num" id="timer-num">25</div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+    <div class="listhead"><span class="lh">قايمتك</span><span class="lc" id="wcount">0 كلمة</span></div>
+    <div class="words" id="words"></div>
+    <div class="hint" id="hint" role="status" aria-live="polite"></div>
+    <form class="typebar" id="typebar" autocomplete="off">
+      <input id="word-input" class="word-input" placeholder="اكتب كلمة…" maxlength="24" enterkeyhint="done" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="كلمة جديدة" />
+      <button class="add-btn" type="submit">ضيف</button>
+    </form>
+  </section>
+
+  <!-- ============ 4. REVEAL ============ -->
+  <section class="screen" id="scr-reveal">
+    <div class="rv-head">
+      <div class="kicker" id="rv-round">جولة 1 · م · أكل</div>
+      <h2>قايمتين على الطبلية</h2>
+      <p class="rv-sub">المشترك اتشال لوحده. دوس على أي كلمة مش من الموضوع تشيلها.</p>
+    </div>
+    <div class="cols" id="cols"></div>
+    <div class="rv-foot">
+      <div class="scoreline" id="scoreline">—</div>
+      <button class="btn" id="btn-next" type="button">الجولة الجاية</button>
+    </div>
+  </section>
+
+  <!-- ============ 5. FINAL ============ -->
+  <section class="screen" id="scr-final">
+    <div class="trophy" id="trophy">🏆</div>
+    <h2 class="win-name" id="win-name">—</h2>
+    <p class="win-sub" id="win-sub">كسب اللعبة</p>
+    <div class="card totals" id="totals"></div>
+    <div class="rounds" id="rounds"></div>
+    <div class="spacer"></div>
+    <button class="btn" id="btn-share" type="button">شارك النتيجة</button>
+    <button class="btn ghost" id="btn-again" type="button">العب تاني</button>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(s){ return document.querySelector(s); };
+
+  var DUR = 25;          // ثانية لكل دور
+  var ROUNDS = 3;
+
+  /* ---------------- المواضيع والحروف ----------------
+     حروف سهلة بس: مفيش ء ذ ظ ض ص ط ث خ غ ع ح */
+  var TOPICS = [
+    {t:'أكل',              e:'🍽️', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ق','ك','ل','م','ن','و']},
+    {t:'حاجات في البيت',   e:'🏠', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ك','ل','م','ن','و']},
+    {t:'ماركات',           e:'🏷️', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ك','ل','م','ن','ه','و','ي']},
+    {t:'بلاد',             e:'🌍', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ق','ك','ل','م','ن','ه','و','ي']},
+    {t:'حيوانات',          e:'🐘', L:['ا','ب','ت','ج','د','ز','س','ش','ف','ق','ك','ل','م','ن','ه','و','ي']},
+    {t:'ملابس',            e:'👕', L:['ا','ب','ت','ج','س','ش','ف','ق','ك','م','ن','ه','و']},
+    {t:'وظائف',            e:'👷', L:['ا','ب','ت','ج','د','ر','س','ش','ف','ق','ك','م','ن']},
+    {t:'رياضة',            e:'⚽', L:['ا','ب','ت','ج','د','ر','س','ش','ف','ق','ك','ل','م','ن','ه','و','ي']},
+    {t:'حاجات في المدرسة', e:'🎒', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ق','ك','ل','م','ن','ه','و']},
+    {t:'أفلام ومسلسلات',   e:'🎬', L:['ا','ب','ت','ج','د','ر','س','ش','ف','ك','ل','م','ن','ه','و']},
+    {t:'مواصلات',          e:'🚗', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ق','ك','ل','م','ن','ه','و','ي']},
+    {t:'مشروبات',          e:'☕', L:['ا','ب','ت','ج','س','ش','ق','ك','ل','م','ن','ه','و']},
+    {t:'فواكه وخضار',      e:'🍉', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ق','ك','ل','م','ن','ه']},
+    {t:'أجهزة وتكنولوجيا', e:'📱', L:['ا','ب','ت','ج','د','ر','س','ش','ف','ك','ل','م','ن','ه','و','ي']},
+    {t:'أسماء أولاد',      e:'👦', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ق','ك','ل','م','ن','ه','و','ي']},
+    {t:'أسماء بنات',       e:'👧', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ك','ل','م','ن','ه','و','ي']},
+    {t:'حاجات في الشارع',  e:'🏙️', L:['ا','ب','ت','ج','د','ر','ز','س','ش','ف','ك','ل','م','ن','ه','و']}
+  ];
+
+  /* ---------------- أدوات نصية ---------------- */
+  var DIAC = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+
+  function norm(s){
+    return String(s)
+      .replace(DIAC,'')
+      .replace(/[أإآٱ]/g,'ا')
+      .replace(/ى/g,'ي')
+      .replace(/ة/g,'ه')
+      .replace(/ؤ/g,'و')
+      .replace(/ئ/g,'ي')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+  function startsWithLetter(word, letter){
+    var n = norm(word);
+    if(!n) return false;
+    if(n.charAt(0) === letter) return true;
+    if(n.slice(0,2) === 'ال' && n.length > 2 && n.charAt(2) === letter) return true;
+    return false;
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  /* ---------------- الحالة ---------------- */
+  var S = null;
+  var tId = null, deadline = 0;
+
+  function nameOf(sel, fallback){
+    var v = ($(sel).value || '').trim().replace(/\s+/g,' ');
+    return v || fallback;
+  }
+
+  function makeRounds(){
+    var pool = shuffle(TOPICS.slice()).slice(0, ROUNDS);
+    var used = {};
+    return pool.map(function(tp){
+      var opts = shuffle(tp.L.filter(function(l){ return !used[l]; }));
+      if(!opts.length) opts = shuffle(tp.L.slice());
+      var letter = opts[0];
+      used[letter] = true;
+      return { topic: tp, letter: letter, words: [[],[]] };
+    });
+  }
+
+  function show(id){
+    var all = document.querySelectorAll('.screen');
+    for(var i=0;i<all.length;i++) all[i].classList.remove('on');
+    $(id).classList.add('on');
+    window.scrollTo(0,0);
+  }
+
+  /* ---------------- شاشة البداية ---------------- */
+  $('#btn-start').addEventListener('click', function(){
+    S = {
+      names: [nameOf('#p1','لاعب 1'), nameOf('#p2','لاعب 2')],
+      rounds: makeRounds(),
+      ri: 0,
+      turn: 0
+    };
+    goPass();
+  });
+
+  ['#p1','#p2'].forEach(function(sel){
+    var el = $(sel);
+    el.addEventListener('focus', function(){ el.select(); });
+    el.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); el.blur(); $('#btn-start').focus(); } });
+  });
+
+  /* ---------------- شاشة التسليم ---------------- */
+  function goPass(){
+    var r = S.rounds[S.ri];
+    $('#pass-round').textContent = 'جولة ' + (S.ri+1) + ' من ' + ROUNDS;
+    $('#pass-name').textContent = S.names[S.turn];
+    $('#pass-letter').textContent = r.letter;
+    $('#pass-topic').textContent = r.topic.e + ' ' + r.topic.t;
+    $('#pass-tip').hidden = !(S.turn === 1);
+    $('#btn-go').textContent = 'أنا ' + S.names[S.turn] + ' · يلا';
+    show('#scr-pass');
+  }
+
+  $('#btn-go').addEventListener('click', function(){ beginTurn(); });
+
+  /* ---------------- الدور ---------------- */
+  function beginTurn(){
+    var r = S.rounds[S.ri];
+    var chip = $('#play-chip');
+    chip.textContent = S.names[S.turn];
+    chip.classList.toggle('p2', S.turn === 1);
+    var dots = $('#play-dots').children;
+    for(var i=0;i<dots.length;i++) dots[i].classList.toggle('on', i === S.ri);
+    $('#play-letter').textContent = r.letter;
+    $('#play-topic').textContent = r.topic.e + ' ' + r.topic.t;
+    $('#word-input').value = '';
+    setHint('');
+    renderWords();
+    show('#scr-play');
+    startTimer();
+    setTimeout(function(){ try{ $('#word-input').focus(); }catch(e){} }, 120);
+  }
+
+  function startTimer(){
+    deadline = Date.now() + DUR*1000;
+    paint(DUR*1000);
+    clearInterval(tId);
+    tId = setInterval(function(){
+      var left = deadline - Date.now();
+      paint(left);
+      if(left <= 0){
+        clearInterval(tId); tId = null;
+        endTurn();
+      }
+    }, 100);
+  }
+
+  function paint(ms){
+    var left = Math.max(0, ms);
+    var secs = Math.ceil(left/1000);
+    $('#timer-num').textContent = secs;
+    $('#bar-fill').style.width = (left/(DUR*1000)*100) + '%';
+    $('#timer-num').classList.toggle('warn', secs <= 8);
+    $('#bar-fill').classList.toggle('warn', secs <= 8);
+  }
+
+  function endTurn(){
+    var inp = $('#word-input');
+    if(inp.value.trim()) tryAdd(true);
+    inp.value = '';
+    inp.blur();
+    if(S.turn === 0){
+      S.turn = 1;
+      goPass();
+    } else {
+      S.turn = 0;
+      goReveal();
+    }
+  }
+
+  function setHint(msg, ok){
+    var h = $('#hint');
+    h.textContent = msg || '';
+    h.classList.toggle('ok', !!ok);
+  }
+
+  function tryAdd(quiet){
+    var r = S.rounds[S.ri];
+    var inp = $('#word-input');
+    var raw = (inp.value || '').replace(/\s+/g,' ').trim();
+    if(!raw) return false;
+    var n = norm(raw);
+    if(n.length < 2){
+      if(!quiet) flash('كلمة بحرف واحد مش هتعدي 😅');
+      return false;
+    }
+    if(!startsWithLetter(raw, r.letter)){
+      if(!quiet) flash('لازم تبدأ بحرف «' + r.letter + '»');
+      return false;
+    }
+    var list = r.words[S.turn];
+    for(var i=0;i<list.length;i++){
+      if(list[i].n === n){
+        if(!quiet) flash('انت كاتبها خلاص');
+        return false;
+      }
+    }
+    list.push({ t: raw, n: n, canceled: false });
+    inp.value = '';
+    setHint('');
+    renderWords();
+    return true;
+  }
+
+  function flash(msg){
+    setHint(msg);
+    var inp = $('#word-input');
+    inp.classList.remove('shake');
+    void inp.offsetWidth;
+    inp.classList.add('shake');
+  }
+
+  function wordCountLabel(n){
+    if(n === 0) return '0 كلمة';
+    if(n === 1) return 'كلمة واحدة';
+    if(n === 2) return 'كلمتين';
+    if(n <= 10) return n + ' كلمات';
+    return n + ' كلمة';
+  }
+
+  function renderWords(){
+    var list = S.rounds[S.ri].words[S.turn];
+    var box = $('#words');
+    $('#wcount').textContent = wordCountLabel(list.length);
+    if(!list.length){
+      box.innerHTML = '<div class="words-empty">لسه مفيش كلمات… اكتب أول واحدة</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(w, i){
+      return '<span class="wchip">' + esc(w.t) + '<span class="x" data-i="' + i + '">✕</span></span>';
+    }).join('');
+  }
+
+  $('#words').addEventListener('click', function(ev){
+    var x = ev.target.closest ? ev.target.closest('.x') : null;
+    if(!x) return;
+    var i = parseInt(x.getAttribute('data-i'), 10);
+    S.rounds[S.ri].words[S.turn].splice(i, 1);
+    renderWords();
+  });
+
+  $('#typebar').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    tryAdd(false);
+    try{ $('#word-input').focus(); }catch(e){}
+  });
+
+  /* ---------------- كشف القايمتين ---------------- */
+  function analyze(r){
+    var A = r.words[0], B = r.words[1];
+    var na = {}, nb = {};
+    A.forEach(function(w){ na[w.n] = 1; });
+    B.forEach(function(w){ nb[w.n] = 1; });
+    var shared = {};
+    Object.keys(na).forEach(function(n){ if(nb[n]) shared[n] = 1; });
+    function score(arr){
+      var c = 0;
+      for(var i=0;i<arr.length;i++){
+        var w = arr[i];
+        if(shared[w.n]) continue;
+        if(w.canceled) continue;
+        c++;
+      }
+      return c;
+    }
+    return { shared: shared, a: score(A), b: score(B) };
+  }
+
+  function goReveal(){
+    renderReveal();
+    show('#scr-reveal');
+  }
+
+  function renderReveal(){
+    var r = S.rounds[S.ri];
+    var an = analyze(r);
+    $('#rv-round').textContent = 'جولة ' + (S.ri+1) + ' · حرف ' + r.letter + ' · ' + r.topic.t;
+
+    var html = [0,1].map(function(p){
+      var list = r.words[p];
+      var body;
+      if(!list.length){
+        body = '<div class="empty">مكتبش حاجة 🙈</div>';
+      } else {
+        body = list.map(function(w, idx){
+          var isShared = !!an.shared[w.n];
+          var cls = isShared ? 'shared' : (w.canceled ? 'dead' : 'live');
+          var tag = isShared
+            ? '<span class="wtag">مشتركة</span>'
+            : (w.canceled ? '<span class="wtag">اتشالت</span>' : '<span class="wx">✕</span>');
+          return '<button type="button" class="rword ' + cls + '" data-p="' + p + '" data-i="' + idx + '"' +
+                 (isShared ? ' aria-disabled="true"' : '') + '>' +
+                 '<span class="wt">' + esc(w.t) + '</span>' + tag + '</button>';
+        }).join('');
+      }
+      var sc = (p === 0 ? an.a : an.b);
+      return '<div class="col p' + (p+1) + '">' +
+               '<div class="col-head"><span class="cname">' + esc(S.names[p]) + '</span>' +
+               '<span class="cscore">' + sc + '</span></div>' +
+               '<div class="col-body">' + body + '</div>' +
+             '</div>';
+    }).join('');
+    $('#cols').innerHTML = html;
+    renderScoreline(an);
+    $('#btn-next').textContent = (S.ri === ROUNDS-1) ? 'شوف مين كسب' : 'الجولة الجاية';
+  }
+
+  function renderScoreline(an){
+    var line;
+    if(an.a === an.b){
+      line = '<span>تعادل في الجولة</span><span class="num">' + an.a + ' — ' + an.b + '</span>';
+    } else {
+      var w = an.a > an.b ? S.names[0] : S.names[1];
+      var hi = Math.max(an.a, an.b), lo = Math.min(an.a, an.b);
+      line = '<span>' + esc(w) + ' كسب الجولة</span><span class="num">' + hi + ' — ' + lo + '</span>';
+    }
+    $('#scoreline').innerHTML = line;
+  }
+
+  $('#cols').addEventListener('click', function(ev){
+    var btn = ev.target.closest ? ev.target.closest('.rword') : null;
+    if(!btn || btn.classList.contains('shared')) return;
+    var p = parseInt(btn.getAttribute('data-p'), 10);
+    var i = parseInt(btn.getAttribute('data-i'), 10);
+    var w = S.rounds[S.ri].words[p][i];
+    if(!w) return;
+    w.canceled = !w.canceled;
+    renderReveal();
+  });
+
+  $('#btn-next').addEventListener('click', function(){
+    if(S.ri === ROUNDS-1){ goFinal(); return; }
+    S.ri++;
+    S.turn = 0;
+    goPass();
+  });
+
+  /* ---------------- الفوز ---------------- */
+  function summary(){
+    var R = S.rounds.map(analyze);
+    var total = [0,0], won = [0,0];
+    R.forEach(function(r){
+      total[0] += r.a; total[1] += r.b;
+      if(r.a > r.b) won[0]++; else if(r.b > r.a) won[1]++;
+    });
+    var winner = -1;
+    if(won[0] !== won[1]) winner = won[0] > won[1] ? 0 : 1;
+    else if(total[0] !== total[1]) winner = total[0] > total[1] ? 0 : 1;
+    return { R: R, total: total, won: won, winner: winner };
+  }
+
+  function goFinal(){
+    var s = summary();
+    if(s.winner === -1){
+      $('#trophy').textContent = '🤝';
+      $('#win-name').textContent = 'تعادل!';
+      $('#win-sub').textContent = 'محدش كسب… أعيدوا تاني';
+    } else {
+      $('#trophy').textContent = '🏆';
+      $('#win-name').textContent = S.names[s.winner];
+      $('#win-sub').textContent = 'كسب اللعبة بعد ' + ROUNDS + ' جولات';
+    }
+
+    $('#totals').innerHTML = [0,1].map(function(i){
+      var dot = i === 0 ? 'var(--teal)' : 'var(--pink)';
+      var cls = (s.winner === i) ? 'trow win' : 'trow';
+      return '<div class="' + cls + '">' +
+        '<span class="tdot" style="background:' + dot + '"></span>' +
+        '<span class="tn">' + esc(S.names[i]) + '</span>' +
+        '<span class="tv">' + s.total[i] + '</span>' +
+        '<span class="vt" style="font-size:12px;color:#7d7a9e;font-weight:800">كلمة</span>' +
+      '</div>';
+    }).join('');
+
+    $('#rounds').innerHTML = S.rounds.map(function(r, i){
+      return '<div class="rrow"><span class="rt">جولة ' + (i+1) + ' · ' + r.topic.e + ' ' + esc(r.topic.t) + ' · حرف ' + r.letter + '</span>' +
+             '<span class="rs">' + s.R[i].a + ' — ' + s.R[i].b + '</span></div>';
+    }).join('');
+
+    show('#scr-final');
+  }
+
+  /* ---------------- مشاركة ---------------- */
+  function shareText(){
+    var s = summary();
+    var lines = [];
+    lines.push('🎯 «هات كلمة»');
+    lines.push(S.names[0] + ' ' + s.total[0] + ' — ' + s.total[1] + ' ' + S.names[1]);
+    if(s.winner === -1){
+      lines.push('تعادل كامل 🤝');
+    } else {
+      lines.push(S.names[s.winner] + ' كسب اللعبة 🏆');
+    }
+    lines.push('الجولات: ' + s.won[0] + ' — ' + s.won[1]);
+    S.rounds.forEach(function(r, i){
+      lines.push('جولة ' + (i+1) + ' (' + r.letter + ' · ' + r.topic.t + '): ' + s.R[i].a + ' — ' + s.R[i].b);
+    });
+    lines.push('العبوا انتوا كمان 👇');
+    if(/^https?:/.test(location.protocol)) lines.push(location.href);
+    return lines.join('\n');
+  }
+
+  function toast(msg){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  $('#btn-share').addEventListener('click', function(){
+    var text = shareText();
+    if(navigator.share){
+      navigator.share({ text: text }).catch(function(){ /* المستخدم قفل */ });
+      return;
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast('النتيجة اتنسخت ✅'); },
+        function(){ toast(legacyCopy(text) ? 'النتيجة اتنسخت ✅' : 'مش عارف أنسخ… جرب تحدد النص'); });
+      return;
+    }
+    toast(legacyCopy(text) ? 'النتيجة اتنسخت ✅' : 'مش عارف أنسخ… جرب تحدد النص');
+  });
+
+  $('#btn-again').addEventListener('click', function(){
+    S = null;
+    show('#scr-start');
+  });
+
+})();
+</script>
+</body>
+</html>
