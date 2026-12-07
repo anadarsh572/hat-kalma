@@ -326,6 +326,8 @@
   .trow .tv{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
   .trow .tdot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto}
   .trow.win .tn{color:#0d7a5f}
+  .trow .tn em{font-style:normal;font-size:11.5px;font-weight:800;color:#8a87a8;margin-inline-start:7px;background:#efeaf7;border-radius:7px;padding:2px 7px}
+  .trow.win .tn em{color:#0d7a5f;background:#dff5ec}
   .rounds{display:flex;flex-direction:column;gap:7px}
   .rrow{
     display:flex;align-items:center;gap:8px;
@@ -811,6 +813,14 @@
     return { R: R, total: total, won: won, winner: winner };
   }
 
+  function roundsLabel(n){
+    if(n === 0) return 'ولا جولة';
+    if(n === 1) return 'جولة واحدة';
+    if(n === 2) return 'جولتين';
+    if(n <= 10) return n + ' جولات';
+    return n + ' جولة';
+  }
+
   function goFinal(){
     var s = summary();
     if(s.winner === -1){
@@ -820,7 +830,7 @@
     } else {
       $('#trophy').textContent = '🏆';
       $('#win-name').textContent = S.names[s.winner];
-      $('#win-sub').textContent = 'كسب اللعبة بعد ' + ROUNDS + ' جولات';
+      $('#win-sub').textContent = 'كسب ' + roundsLabel(s.won[s.winner]) + ' من ' + ROUNDS;
     }
 
     $('#totals').innerHTML = [0,1].map(function(i){
@@ -828,7 +838,7 @@
       var cls = (s.winner === i) ? 'trow win' : 'trow';
       return '<div class="' + cls + '">' +
         '<span class="tdot" style="background:' + dot + '"></span>' +
-        '<span class="tn">' + esc(S.names[i]) + '</span>' +
+        '<span class="tn">' + esc(S.names[i]) + '<em>' + roundsLabel(s.won[i]) + '</em></span>' +
         '<span class="tv">' + s.total[i] + '</span>' +
         '<span class="vt" style="font-size:12px;color:#7d7a9e;font-weight:800">كلمة</span>' +
       '</div>';
